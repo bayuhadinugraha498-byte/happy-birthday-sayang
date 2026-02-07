@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Sayang</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #0b1d3a, #000);
+      font-family: 'Poppins', Arial, sans-serif;
+    }
+
+    canvas {display: block;}
+
+    .text-container {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .main-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, #ff9ff3, #feca57, #54a0ff);
+      background-size: 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glow 2.5s infinite alternate, float 4s ease-in-out infinite;
+    }
+
+    .sub-text {
+      font-family: 'Poppins', sans-serif;
+      margin-top: 28px;
+      font-size: 20px; 
+      line-height: 1.8;
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(20px);
+      transition: all 1.5s ease;
+    }
+
+    .sub-text.show {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+    
+    @keyframes gradientMove {
+      from { background-position: 0%; }
+      to { background-position: 300%; }
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow:
+          0 0 10px #fff,
+          0 0 20px #ff9ff3,
+          0 0 40px #f368e0;
+      }
+      to {
+        text-shadow:
+          0 0 20px #fff,
+          0 0 40px #feca57,
+          0 0 60px #ff9f43;
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+      50% { transform: translate(-50%, -50%) translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="text-container" onclick="showMessage()">
+  <div class="main-text">HAPPY BIRTDAY SAYANG 🎂💖</div>
+  <div class="sub-text" id="message">
+    🌸 bahagia selalu yaa 🌸<br>
+    ✨ kejar terus mimpinya yaa ✨<br>
+    💕 sehat sehat, cantik 💕<br>
+    🌟 sukses dan berjuang bareng yaa 🌟
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const stars = [];
+const shootingStars = [];
+const STAR_COUNT = 220;
+
+// ⭐ Bintang
+for (let i = 0; i < STAR_COUNT; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5,
+    o: Math.random()
+  });
+}
+
+// 🌠 Shooting Star
+function createShootingStar() {
+  shootingStars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height / 2,
+    len: Math.random() * 100 + 30,
+    speed: Math.random() * 10 + 6,
+    o: 1
+  });
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  stars.forEach(s => {
+    s.o += (Math.random() - 0.5) * 0.04;
+    s.o = Math.max(0, Math.min(1, s.o));
+
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${s.o})`;
+    ctx.fill();
+  });
+
+  shootingStars.forEach((ss, i) => {
+    ctx.globalAlpha = ss.o;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(ss.x, ss.y);
+    ctx.lineTo(ss.x - ss.len, ss.y + ss.len);
+    ctx.stroke();
+
+    ss.x += ss.speed;
+    ss.y += ss.speed;
+    ss.o -= 0.02;
+
+    if (ss.o <= 0) shootingStars.splice(i, 1);
+  });
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animate);
+}
+
+setInterval(createShootingStar, 1800);
+animate();
+
+window.addEventListener("resize", () => {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+});
+
+function showMessage() {
+  document.getElementById("message").classList.add("show");
+}
+</script>
+
+</body>
+</html>
