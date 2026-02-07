@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Sayang</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at bottom, #0b132b, #000);
+  font-family: 'Poppins', Arial, sans-serif;
+}
+
+canvas { display: block; }
+
+/* ===== TEXT ===== */
+.text-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.main-text {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  background: linear-gradient(90deg, #ff9ff3, #feca57, #54a0ff);
+  background-size: 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientMove 4s infinite linear, glow 2s infinite alternate;
+}
+
+.sub-text {
+  margin-top: 25px;
+  font-size: 20px;
+  line-height: 1.8;
+  max-width: 600px;
+  opacity: 0;
+  filter: blur(6px);
+  transition: all 1.2s ease;
+}
+
+.sub-text.show {
+  opacity: 1;
+  filter: blur(0);
+}
+
+@keyframes gradientMove {
+  from { background-position: 0%; }
+  to { background-position: 300%; }
+}
+
+@keyframes glow {
+  from {
+    text-shadow: 0 0 10px rgba(255,255,255,.5),
+                 0 0 25px #ff9ff3;
+  }
+  to {
+    text-shadow: 0 0 25px rgba(255,255,255,.9),
+                 0 0 45px #feca57;
+  }
+}
+
+/* ===== HEART ===== */
+.heart {
+  position: absolute;
+  font-size: 18px;
+  animation: floatUp 4s linear forwards;
+}
+
+@keyframes floatUp {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-120px) scale(1.8);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="text-container" onclick="reveal()">
+  <div class="main-text">HAPPY BIRTDAY SAYANG</div>
+  <div class="sub-text" id="msg"></div>
+</div>
+
+<script>
+/* ===== CANVAS NIGHT SKY ===== */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const stars = [];
+const shootingStars = [];
+
+for (let i = 0; i < 220; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5,
+    o: Math.random()
+  });
+}
+
+function createShootingStar() {
+  shootingStars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height / 2,
+    len: Math.random() * 80 + 20,
+    speed: Math.random() * 8 + 6,
+    o: 1
+  });
+}
+
+function animate() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  stars.forEach(s => {
+    s.o += (Math.random() - .5) * .05;
+    s.o = Math.max(0, Math.min(1, s.o));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${s.o})`;
+    ctx.fill();
+  });
+
+  shootingStars.forEach((ss,i)=>{
+    ctx.globalAlpha = ss.o;
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ss.x, ss.y);
+    ctx.lineTo(ss.x-ss.len, ss.y+ss.len);
+    ctx.stroke();
+    ss.x += ss.speed;
+    ss.y += ss.speed;
+    ss.o -= .02;
+    if (ss.o <= 0) shootingStars.splice(i,1);
+  });
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animate);
+}
+
+setInterval(createShootingStar, 2000);
+animate();
+
+/* ===== TYPING EFFECT ===== */
+const text = `sehat sehat cintaaku,
+bahagia selalu,
+kejar terus mimpinya yaa,
+jangan pernah menyerah yaa,
+berjuang dan sukses bareng yaa 💖`;
+
+let i = 0;
+function typeEffect() {
+  const el = document.getElementById("msg");
+  el.innerHTML += text.charAt(i) === "\n" ? "<br>" : text.charAt(i);
+  i++;
+  if (i < text.length) setTimeout(typeEffect, 60);
+}
+
+/* ===== CLICK EFFECT ===== */
+function reveal() {
+  const msg = document.getElementById("msg");
+  if (!msg.classList.contains("show")) {
+    msg.classList.add("show");
+    typeEffect();
+  }
+  spawnHearts();
+}
+
+function spawnHearts() {
+  for (let i = 0; i < 12; i++) {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = "💖";
+    h.style.left = Math.random()*innerWidth + "px";
+    h.style.top = innerHeight/2 + "px";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+  }
+}
+
+addEventListener("resize", ()=>{
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+});
+</script>
+
+</body>
+</html>
+
+
